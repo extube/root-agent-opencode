@@ -21,6 +21,11 @@ fail() {
 [ -f "$ENV_FILE" ] || \
   fail ".env not found — copy .env.example to .env and set GIT_USERNAME / GIT_EMAIL"
 
+# Never commit on main — work happens on feature branches, lands into dev.
+branch="$(git symbolic-ref --quiet --short HEAD || true)"
+[ "$branch" = "main" ] && \
+  fail "commits on 'main' are forbidden — work on a feature branch and land into 'dev'"
+
 . "$ENV_FILE"
 [ -n "${GIT_USERNAME:-}" ] || fail "GIT_USERNAME is not set in .env"
 [ -n "${GIT_EMAIL:-}" ]    || fail "GIT_EMAIL is not set in .env"
