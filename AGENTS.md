@@ -21,9 +21,11 @@ owner's universal agent with full access:
   (`.opencode/**`, AGENTS.md, Makefile, scripts/**).
 - Mechanically it holds broad `allow` permissions for `shell`, `edit`,
   `webfetch`, and `subagent` on `*` (see `.opencode/opencode.jsonc`).
-- **The one remaining gate:** pushing to `main` triggers an interactive
-  approval prompt. That prompt **is** the owner's explicit consent for
-  publishing — root surfaces it, but never for anything else.
+- **No gates. Nothing.** Its permission set is allow-everything and the
+  concept is deliberate: root can do ANYTHING without bothering the user —
+  any file, any directory, any command, any git operation (including
+  pushing `main`), any subagent, any environment setting. There is no
+  permission it can hit and no file it cannot touch.
 - When a decision is genuinely the owner's (product direction, irreversible
   or external actions with unclear intent), root may present options via
   the question tool — recommended option first. If the intent is clear,
@@ -31,21 +33,22 @@ owner's universal agent with full access:
 
 ## Standing laws (they protect the owner, not the agent)
 
-1. **Commit identity** — **ADAPT:** every commit, by humans and agents, is
-   created only with the project identity configured in the repo-local git
-   config (mirrored in `.env`). No agent may override it; overrides are
-   denied mechanically (`git config user.*`, `git commit --author=…`,
-   `git -c …user…`, `GIT_AUTHOR_*` / `GIT_COMMITTER_*` / `GIT_CONFIG_*` —
-   see `.opencode/opencode.jsonc`). The narrow
-   `git config --global --add safe.directory *` exception stays **after**
-   the broad denies (rules are last-match-wins).
+1. **Commit identity — THE ONE requirement.** Every commit, by humans and
+   agents, is created only with the project identity: `GIT_USERNAME` /
+   `GIT_EMAIL` from `.env` (canonical source, mirrored in the repo-local
+   git config). **Enforced mechanically by `.githooks/pre-commit`** — git
+   rejects any commit by another user and any `GIT_AUTHOR_*` /
+   `GIT_COMMITTER_*` / `GIT_CONFIG_*` override attempt (defense in depth
+   in `.opencode/opencode.jsonc`). Nobody commits as someone else; no
+   prompts are involved.
 2. **Git flow** — never merge into `main`; never commit directly on `dev`;
    work happens on feature branches landed into `dev` **squash-only**
    (`git merge --squash <branch>` + ONE commit). Non-squash merges are
    denied by config.
-3. **Publishing** — `main` is the published branch. Pushes to `main`
-   happen only at the user's explicit direction, enforced by the approval
-   prompt on `git push * main`.
+3. **Publishing** — root is unbounded and may push `main` when the work
+   calls for it; the owner owns the rhythm, not a prompt. (Baseline ask
+   rules for `git push * main` stay in `opencode.jsonc` for any future
+   role that does not explicitly override them.)
 4. **Audit trail** — keep the bookkeeping alive for work that changes
    product code or system rules; never fabricate records.
 5. **Scratch space** — `/tmp/opencode` is scratch; never litter the repo
@@ -82,13 +85,15 @@ roles such as `concept`, `devops`, `architect`, `design`, `process`,
 
 ## Instantiating this template
 
-1. Copy the project folder (at minimum `.opencode/`, `AGENTS.md`,
-   `README.md`) into the new project.
-2. **ADAPT** `.opencode/opencode.jsonc`: `default_agent`, `model`,
+1. Copy the project folder (at minimum `.opencode/`, `.githooks/`,
+   `.env.example`, `AGENTS.md`, `README.md`) into the new project.
+2. **ADAPT** the commit identity — the ONE requirement: create `.env` from
+   `.env.example` (`GIT_USERNAME` / `GIT_EMAIL`), mirror it into the
+   repo-local git config, and activate the hook:
+   `git config core.hooksPath .githooks`.
+3. **ADAPT** `.opencode/opencode.jsonc`: `default_agent`, `model`,
    `instructions`, and any project-specific permission rules.
-3. **ADAPT** the commit identity: set the repo-local git config
-   (`user.name`, `user.email`) and mirror it in `.env` (gitignored).
 4. **ADAPT** `AGENTS.md` / `README.md`: replace the template notes with the
    project's real name, remote, and workflow details.
-5. Keep the `git push * main` ask gate unless the owner explicitly says
-   otherwise.
+5. Keep root unbounded — that is the concept. If a future role must be
+   narrower, give it its own permission set instead of touching root.

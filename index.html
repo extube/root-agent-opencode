@@ -208,8 +208,8 @@
         <p><span class="badge allow">ALLOW</span> <span class="dim">edit *</span></p>
         <p><span class="badge allow">ALLOW</span> <span class="dim">webfetch *</span></p>
         <p><span class="badge allow">ALLOW</span> <span class="dim">subagent *</span></p>
-        <p><span class="badge ask">ASK</span> <span class="dim">git push * main&nbsp;&nbsp;git push * main:*&nbsp;&nbsp;— the approval prompt IS the owner's publishing consent</span></p>
-        <p class="dim">That single gate is the only thing root ever surfaces. Everything else: no "may I?", no "should I?".</p>
+        <p><span class="badge deny">GATES</span> <span class="dim">none — zero ask effects, zero denies: any file, any directory, any command, any git operation (yes, even pushing <span class="hl">main</span>)</span></p>
+        <p class="dim"><span class="hl">Nothing else.</span> No ask effects, no denies, no gates. Root can do ANYTHING without bothering the user — the crazy-agent premise: decide → act → report.</p>
       </div>
     </div>
 
@@ -218,9 +218,9 @@
       <span class="panel-title">┤ STANDING LAWS ├</span>
       <div class="panel-body">
         <ol class="laws">
-          <li><span class="hl">Commit identity</span> — repo-local git config only; overrides are mechanically denied.</li>
+          <li><span class="hl">Commit identity — THE ONE requirement</span> — every commit uses <span class="hl">GIT_USERNAME</span>/<span class="hl">GIT_EMAIL</span> from <span class="dim">.env</span>; <span class="dim">.githooks/pre-commit</span> rejects anyone else.</li>
           <li><span class="hl">Git flow</span> — never merge into <span class="hl">main</span>; land on <span class="hl">dev</span> squash-only (<span class="dim">git merge --squash</span> + ONE commit); <span class="dim">feat/&lt;hash&gt;-slug</span> with <span class="dim">sub/</span> · <span class="dim">bug/</span> beneath.</li>
-          <li><span class="hl">Publishing</span> — pushes to <span class="hl">main</span> stay approval-gated.</li>
+          <li><span class="hl">Publishing</span> — root may push <span class="hl">main</span> freely; the owner owns the rhythm, not a prompt.</li>
           <li><span class="hl">Audit trail</span> — keep bookkeeping alive; never fabricate records.</li>
           <li><span class="hl">Scratch</span> — <span class="dim">/tmp/opencode</span> is scratch; keep the repo clean.</li>
         </ol>

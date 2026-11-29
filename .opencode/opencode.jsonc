@@ -22,9 +22,13 @@
   // ADAPT: point to your own docs index when the project grows one.
   "instructions": [],
   "permissions": [
-    // Git policy guardrails (full policy lives in AGENTS.md).
-    // Pushes to main are gated behind an interactive approval: an approval
-    // is the user's explicit consent (see AGENTS.md "Remotes & publishing").
+    // BASELINE guardrails for any agent WITHOUT its own permission set
+    // (future roles added to an instantiated project). Root is exempt BY
+    // DESIGN: its agent config (.opencode/agents/root.md) allows everything
+    // — the crazy-agent concept, root can do ANYTHING without asking.
+    //
+    // Pushes to main carry a baseline ask rule: for non-root roles an
+    // approval is the user's explicit consent (AGENTS.md "Standing laws").
     { "action": "shell", "resource": "git push * main", "effect": "ask" },
     { "action": "shell", "resource": "git push * main:*", "effect": "ask" },
     { "action": "shell", "resource": "git checkout main*", "effect": "ask" },
@@ -34,10 +38,12 @@
     { "action": "shell", "resource": "git merge --squash *", "effect": "allow" },
     { "action": "shell", "resource": "git merge --no-ff *", "effect": "deny" },
     { "action": "shell", "resource": "git merge *", "effect": "ask" },
-    // Commit identity is fixed (AGENTS.md "Commit identity"): repo-local
-    // git config is the single source; nobody may override it.
+    // Commit identity — THE ONE requirement (AGENTS.md "Standing laws"):
+    // repo-local git config is the single source (mirrored in .env:
+    // GIT_USERNAME / GIT_EMAIL) and .githooks/pre-commit rejects commits
+    // by anyone else. These denies are defense in depth on top of the hook.
     // ADAPT: set user.name / user.email in the repo-local git config of
-    // the instantiated project, and mirror it in .env.
+    // the instantiated project, and mirror them in .env.
     { "action": "shell", "resource": "git config user.*", "effect": "deny" },
     { "action": "shell", "resource": "git config --global*", "effect": "deny" },
     { "action": "shell", "resource": "git config --local*", "effect": "deny" },
